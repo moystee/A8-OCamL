@@ -1,3 +1,4 @@
+print_endline "Hello, world!"
 
 (* expr form *)
 type exprC =
@@ -16,9 +17,9 @@ type sexp =
   | SymS of string
   | ListS of sexp list
 
-(* used to distinguish between a string and a symbol for identifiers *)
+(* used to distinguish between a what is an identifier *)
 let id (name : string) : bool =
-  not (List.mem name ["if"; "="; "local"; "%"; "->"; "in"; "-" ;"+"])
+  not (List.mem name ["if"; "="; "local"; "%"; "->"; "in"])
 
 let rec parse (s : sexp) : exprC =
   match s with
@@ -33,7 +34,7 @@ let rec parse (s : sexp) : exprC =
       IdC name
   
   | SymS _ ->
-      failwith "DRMG: invalid identifier"
+      failwith "Not in the identifier list"
 
   | ListS _ ->
       failwith "Not yet finished"
@@ -46,5 +47,8 @@ let () =
   assert (parse (StrS "There") = (StrC "There"));
   assert (parse (SymS "-") = (IdC "-"));
   assert (parse (SymS "+") = (IdC "+"));
+
+
+  print_endline "Parser test pasts"
     
 

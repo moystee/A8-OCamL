@@ -11,37 +11,22 @@ let rec lookup (name : string) (env : env) : value =
       else
         lookup name rest
 
-(* Pairs function parameters with argument values. *)
-let rec bind_args (params : string list) (args : value list) : env =
-  match params, args with
-  | [], [] -> []
-
-  | param :: remaining_params, arg :: remaining_args ->
-      (param, arg) :: bind_args remaining_params remaining_args
-
-  | _, _ ->
-      raise (DrmgError "DRMG: wrong number of function arguments")
-
-(* Evaluates a DRMG4 expression using the given environment. *)
+(* Evaluates supported DRMG4 expressions in the given environment.
+   Function application is not implemented yet. *)
 let rec interp (expr : exprC) (env : env) : value =
   match expr with
-  | NumC n ->
-      NumV n
+  | NumC n -> NumV n
 
-  | StrC text ->
-      StrV text
+  | StrC text -> StrV text
 
-  | IdC name ->
-      lookup name env
+  | IdC name -> lookup name env
 
-  | LamC (params, body) ->
-      CloV (params, body, env)
+  | LamC (params, body) -> CloV (params, body, env)
 
-  | IfC (condition, then_branch, else_branch) ->
+  | IfC (condition, then_this, else_that) ->
     (match interp condition env with
-     | BoolV true -> interp then_branch env
-     | BoolV false -> interp else_branch env
+     | BoolV true -> interp then_this env
+     | BoolV false -> interp else_that env
      | _ -> raise (DrmgError "DRMG: if condition is not a boolean"))
 
-  | AppC _ ->
-      failwith "AppC not implemented yet"
+  | AppC _ -> raise (DrmgError "DRMG: function application not implemented")
